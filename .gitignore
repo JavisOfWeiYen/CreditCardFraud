@@ -1,0 +1,35 @@
+# 數據目錄 - 不要 commit 到 Git
+data/
+
+# Python 產生的檔案
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# 圖表輸出（可以選擇性 commit）
+# figures/
+
+# 模型檔案
+# models/
+
+# 實驗結果
+# experiment_results.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系統檔案
+.DS_Store
+Thumbs.db
