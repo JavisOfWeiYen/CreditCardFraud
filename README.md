@@ -32,8 +32,14 @@ credit_card_fraud/
 │   │   ├── xgboost.py
 │   │   ├── lightgbm.py
 │   │   └── sampling.py        # 採樣技術
+│   ├── optimizers/    # 超參數優化（Decorator Pattern）
+│   │   ├── base_optimizer.py
+│   │   ├── optuna_optimizer.py
+│   │   └── __init__.py
 │   ├── main.py                # 簡易入口
-│   └── run_experiments.py     # 完整實驗入口
+│   ├── run_experiments.py     # 完整實驗入口
+│   ├── 04_hyperparameter_optimization.py  # Optuna 優化
+│   └── 05_optimization_with_decorator.py  # 裝飾器模式範例
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -53,6 +59,16 @@ credit_card_fraud/
 ### 3. Factory Pattern（工廠模式）
 - `SamplingFactory`: 根據類型創建採樣器
 - `DataLoader`: 統一數據載入介面
+
+### 4. Decorator Pattern（裝飾器模式）
+- `ModelOptimizerDecorator`: 為現有模型添加優化功能
+- **不修改原模型**，將優化作為外圍工作
+- 符合開閉原則（Open-Closed Principle）
+
+### 5. Adapter Pattern（适配器模式）
+- `BaseOptimizer`: 統一優化器介面
+- `OptunaOptimizer`: 適配 Optuna 框架
+- 可適配任何模型，不依賴具體實現
 
 ## 安裝依賴
 
@@ -93,9 +109,27 @@ cd credit_card_fraud
 python3 src/run_experiments.py
 ```
 
+### 超參數優化（Optuna）
+```bash
+cd credit_card_fraud
+python3 src/04_hyperparameter_optimization.py
+```
+
+### 使用裝飾器模式優化
+```bash
+cd credit_card_fraud
+python3 src/05_optimization_with_decorator.py
+```
+
+### 集成學習（Ensemble）
+```bash
+cd credit_card_fraud
+python3 src/06_ensemble_learning.py
+```
+
 ## 實驗結果
 
-### 模型比較（AUPRC 排序）
+### 單一模型比較（AUPRC 排序）
 
 | 排名 | 模型 | AUPRC ⭐ | AUC-ROC | Precision | Recall | F1 |
 |------|------|---------|---------|-----------|--------|-----|
@@ -104,11 +138,29 @@ python3 src/run_experiments.py
 | 3 | Logistic Regression | 0.7619 | 0.9729 | 0.0612 | 0.9082 | 0.1146 |
 | 4 | LightGBM | 0.4443 | 0.8903 | 0.0550 | 0.8571 | 0.1034 |
 
+### 集成學習結果
+
+| 排名 | 方法 | AUPRC ⭐ | AUC-ROC | Precision | Recall | F1 |
+|------|------|---------|---------|-----------|--------|-----|
+| 1 🏆 | **Weighted Voting** | **0.8632** | 0.9862 | 0.8913 | 0.8367 | 0.8632 |
+| 2 | Soft Voting | 0.8626 | 0.9863 | 0.9412 | 0.8163 | 0.8743 |
+| 3 | Hard Voting | - | - | 0.9213 | 0.8367 | 0.8770 |
+| 4 | Stacking | 0.6579 | 0.8584 | 0.7000 | 0.7143 | 0.7071 |
+
+### 優化後 XGBoost vs 集成學習
+
+| 模型 | AUPRC ⭐ | AUC-ROC | Precision | Recall |
+|------|---------|---------|-----------|--------|
+| 優化後 XGBoost | **0.8776** | 0.9847 | 0.8469 | 0.8469 |
+| Weighted Voting | 0.8632 | 0.9862 | 0.8913 | 0.8367 |
+| Soft Voting | 0.8626 | 0.9863 | 0.9412 | 0.8163 |
+
 ### 關鍵發現
-1. **Random Forest 表現最佳**：AUPRC 0.8642，精確度 94.87%
-2. **XGBoost 緊隨其後**：AUPRC 0.8554，召回率 79.59%
-3. **LightGBM 需要調參**：預設參數表現不佳，需調整 learning_rate 和 num_leaves
-4. **Logistic Regression 召回率高但精確度低**：適合需要高召回率的場景
+1. **優化後 XGBoost 表現最佳**：AUPRC 0.8776（比原始提升 2.4%）
+2. **集成學習提升 Precision**：Soft Voting 達到 94.12%
+3. **模型間一致性高**：99.98%（說明模型學習到相似模式）
+4. **Stacking 需要更多調參**：目前表現不如預期
+5. **Weighted Voting 平衡最佳**：Precision 和 Recall 都保持良好
 
 ## Git 設置
 
